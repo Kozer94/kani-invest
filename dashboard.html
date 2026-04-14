@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            direction: rtl;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            padding: 0.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 1rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 80px;
+        }
+
+        .nav-tab:hover {
+            background: #f8f9fa;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .nav-tab .icon {
+            font-size: 1.2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .stat-card .icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card.blue .icon { background: #e3f2fd; color: #2196f3; }
+        .stat-card.green .icon { background: #e8f5e8; color: #4caf50; }
+        .stat-card.orange .icon { background: #fff3e0; color: #ff9800; }
+        .stat-card.purple .icon { background: #f3e5f5; color: #9c27b0; }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .activity-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .activity-card h2 {
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-dot {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            margin-left: 1rem;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-time {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .profile-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 3rem;
+            color: white;
+        }
+
+        .profile-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-email {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .profile-info {
+            text-align: right;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .info-item .icon {
+            margin-left: 1rem;
+            color: #667eea;
+        }
+
+        .settings-list {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .setting-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .setting-left .icon {
+            margin-left: 1rem;
+            color: #667eea;
+        }
+
+        .switch {
+            position: relative;
+            width: 50px;
+            height: 25px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 25px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 3.5px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .wallet-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .wallet-balance {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .balance-label {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.9;
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .wallet-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .wallet-btn {
+            padding: 1rem;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .wallet-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .transaction-list {
+            margin-top: 2rem;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 1rem;
+        }
+
+        .transaction-icon.income {
+            background: #e8f5e8;
+            color: #4caf50;
+        }
+
+        .transaction-icon.expense {
+            background: #ffebee;
+            color: #f44336;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+        }
+
+        .transaction-amount.income {
+            color: #4caf50;
+        }
+
+        .transaction-amount.expense {
+            color: #f44336;
+        }
+
+        .shopping-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .search-btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .search-btn:hover {
+            opacity: 0.9;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #999;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price {
+            color: #667eea;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .add-to-cart:hover {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .wallet-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>لوحة التحكم</h1>
+        <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+    </header>
+
+    <div class="container">
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showPage('home')">
+                <span class="icon">🏠</span>
+                <span>الرئيسية</span>
+            </button>
+            <button class="nav-tab" onclick="showPage('wallet')">
+                <span class="icon">💰</span>
+                <span>المحفظة</span>
+            </button>
+            <button class="nav-tab" onclick="showPage('shopping')">
+                <span class="icon">🛒</span>
+                <span>التسوق</span>
+            </button>
+            <button class="nav-tab" onclick="showPage('profile')">
+                <span class="icon">👤</span>
+                <span>الملف الشخصي</span>
+            </button>
+            <button class="nav-tab" onclick="showPage('settings')">
+                <span class="icon">⚙️</span>
+                <span>الإعدادات</span>
+            </button>
+        </div>
+
+        <!-- Home Page -->
+        <div id="home" class="page active">
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="icon">👥</div>
+                    <h3>إجمالي المستخدمين</h3>
+                    <div class="value">1,234</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="icon">💵</div>
+                    <h3>الإيرادات</h3>
+                    <div class="value">$12,345</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="icon">🛍️</div>
+                    <h3>الطلبات</h3>
+                    <div class="value">567</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="icon">📦</div>
+                    <h3>المنتجات</h3>
+                    <div class="value">89</div>
+                </div>
+            </div>
+
+            <div class="activity-card">
+                <h2>النشاط الأخير</h2>
+                <div class="activity-item">
+                    <div class="activity-dot"></div>
+                    <div class="activity-content">
+                        <div class="activity-title">تسجيل مستخدم جديد</div>
+                        <div class="activity-time">منذ ساعتين</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-dot"></div>
+                    <div class="activity-content">
+                        <div class="activity-title">إتمام الطلب #1234</div>
+                        <div class="activity-time">منذ 3 ساعات</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-dot"></div>
+                    <div class="activity-content">
+                        <div class="activity-title">تحديث المنتج</div>
+                        <div class="activity-time">منذ 5 ساعات</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-dot"></div>
+                    <div class="activity-content">
+                        <div class="activity-title">صيانة النظام</div>
+                        <div class="activity-time">منذ يوم واحد</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wallet Page -->
+        <div id="wallet" class="page">
+            <div class="wallet-section">
+                <div class="wallet-balance">
+                    <div class="balance-label">الرصيد الحالي</div>
+                    <div class="balance-amount">$5,432.10</div>
+                    <div>آخر تحديث: 2 أبريل 2026</div>
+                </div>
+
+                <div class="wallet-actions">
+                    <button class="wallet-btn">إيداع</button>
+                    <button class="wallet-btn">سحب</button>
+                    <button class="wallet-btn">تحويل</button>
+                    <button class="wallet-btn">كشف الحساب</button>
+                </div>
+
+                <h2>آخر المعاملات</h2>
+                <div class="transaction-list">
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-icon income">+</div>
+                            <div>
+                                <div>إيداع بنكي</div>
+                                <div style="color: #666; font-size: 0.85rem;">1 أبريل 2026</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount income">+$1,000</div>
+                    </div>
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-icon expense">-</div>
+                            <div>
+                                <div>شراء منتج</div>
+                                <div style="color: #666; font-size: 0.85rem;">31 مارس 2026</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount expense">-$250</div>
+                    </div>
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-icon income">+</div>
+                            <div>
+                                <div>استرداد</div>
+                                <div style="color: #666; font-size: 0.85rem;">30 مارس 2026</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount income">+$75</div>
+                    </div>
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-icon expense">-</div>
+                            <div>
+                                <div>تحويل</div>
+                                <div style="color: #666; font-size: 0.85rem;">29 مارس 2026</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount expense">-$500</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shopping Page -->
+        <div id="shopping" class="page">
+            <div class="shopping-section">
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="ابحث عن منتجات...">
+                    <button class="search-btn">بحث</button>
+                </div>
+
+                <div class="products-grid">
+                    <div class="product-card">
+                        <div class="product-image">📱</div>
+                        <div class="product-info">
+                            <div class="product-name">هاتف ذكي</div>
+                            <div class="product-price">$599</div>
+                            <button class="add-to-cart">أضف للسلة</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-image">💻</div>
+                        <div class="product-info">
+                            <div class="product-name">لابتوب</div>
+                            <div class="product-price">$1,299</div>
+                            <button class="add-to-cart">أضف للسلة</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-image">🎧</div>
+                        <div class="product-info">
+                            <div class="product-name">سماعات</div>
+                            <div class="product-price">$199</div>
+                            <button class="add-to-cart">أضف للسلة</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-image">⌚</div>
+                        <div class="product-info">
+                            <div class="product-name">ساعة ذكية</div>
+                            <div class="product-price">$349</div>
+                            <button class="add-to-cart">أضف للسلة</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-image">📷</div>
+                        <div class="product-info">
+                            <div class="product-name">كاميرا</div>
+                            <div class="product-price">$899</div>
+                            <button class="add-to-cart">أضف للسلة</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-image">🎮</div>
+                        <div class="product-info">
+                            <div class="product-name">جهاز ألعاب</div>
+                            <div class="product-price">$499</div>
+                            <button class="add-to-cart">أضف للسلة</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div id="profile" class="page">
+            <div class="profile-section">
+                <div class="profile-avatar">👤</div>
+                <div class="profile-name">أحمد محمد</div>
+                <div class="profile-email">ahmed.mohamed@example.com</div>
+
+                <div class="profile-info">
+                    <div class="info-item">
+                        <span class="icon">📱</span>
+                        <div>
+                            <div style="font-weight: 500;">الهاتف</div>
+                            <div style="color: #666;">+966 50 123 4567</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="icon">📍</span>
+                        <div>
+                            <div style="font-weight: 500;">الموقع</div>
+                            <div style="color: #666;">الرياض، المملكة العربية السعودية</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="icon">📅</span>
+                        <div>
+                            <div style="font-weight: 500;">عضو منذ</div>
+                            <div style="color: #666;">1 يناير 2024</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div id="settings" class="page">
+            <div class="settings-list">
+                <div class="setting-item">
+                    <div class="setting-left">
+                        <span class="icon">🔔</span>
+                        <div>
+                            <div style="font-weight: 500;">الإشعارات</div>
+                            <div style="color: #666; font-size: 0.85rem;">استلام الإشعارات الفورية</div>
+                        </div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-left">
+                        <span class="icon">🌙</span>
+                        <div>
+                            <div style="font-weight: 500;">الوضع الليلي</div>
+                            <div style="color: #666; font-size: 0.85rem;">تفعيل الوضع الداكن</div>
+                        </div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-left">
+                        <span class="icon">🌐</span>
+                        <div>
+                            <div style="font-weight: 500;">اللغة</div>
+                            <div style="color: #666; font-size: 0.85rem;">العربية</div>
+                        </div>
+                    </div>
+                    <span style="color: #667eea;">›</span>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-left">
+                        <span class="icon">🔒</span>
+                        <div>
+                            <div style="font-weight: 500;">سياسة الخصوصية</div>
+                        </div>
+                    </div>
+                    <span style="color: #667eea;">›</span>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-left">
+                        <span class="icon">ℹ️</span>
+                        <div>
+                            <div style="font-weight: 500;">حول التطبيق</div>
+                            <div style="color: #666; font-size: 0.85rem;">الإصدار 1.0.0</div>
+                        </div>
+                    </div>
+                    <span style="color: #667eea;">›</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showPage(pageId) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.closest('.nav-tab').classList.add('active');
+        }
+
+        function logout() {
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                // Here you would typically clear session/token
+                alert('تم تسجيل الخروج بنجاح');
+                // Redirect to login page or reload
+                // window.location.href = '/login';
+            }
+        }
+
+        // Add to cart functionality
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', function() {
+                const productName = this.parentElement.querySelector('.product-name').textContent;
+                alert(`تم إضافة ${productName} إلى السلة`);
+            });
+        });
+
+        // Search functionality
+        document.querySelector('.search-btn').addEventListener('click', function() {
+            const searchTerm = document.querySelector('.search-input').value;
+            if (searchTerm.trim()) {
+                alert(`البحث عن: ${searchTerm}`);
+            }
+        });
+
+        // Wallet actions
+        document.querySelectorAll('.wallet-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const action = this.textContent;
+                alert(`فتح صفحة ${action}`);
+            });
+        });
+    </script>
+</body>
+</html>
